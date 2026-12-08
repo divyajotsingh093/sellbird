@@ -51,6 +51,7 @@ sellbird train <url>           # learn a product from its website (--provider co
 sellbird status                # pipeline summary
 sellbird usage                 # active provider's quota + per-agent tokens
 sellbird outbox                # review queued email
+sellbird region use CODE       # set up for your region from your team's pack (docs/regions.md)
 sellbird export                # deliverable prospects → CSV
 sellbird import people.csv     # bring your own list in; checks each address, emails nobody
 sellbird leads [add --email ...]  # leads that came to you; add records one (docs/inbound-leads.md)

@@ -1,0 +1,3 @@
+- Write in British English (organisation, prioritise).
+- PECR applies: only email corporate addresses; a sole trader needs consent first.
+- Mention FCA Consumer Duty only when the prospect's own site does.

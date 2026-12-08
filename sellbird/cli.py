@@ -1306,6 +1306,87 @@ def cmd_social(args):
     print("  Sellbird posts nothing itself. See docs/social.md.\n")
 
 
+def cmd_region(args):
+    """Set Sellbird up for one region of a team's shared pack."""
+    from pathlib import Path
+
+    from sellbird import regions
+    from sellbird.paths import PROJECT_ROOT
+    from sellbird.workspace_home import current_home
+
+    home = current_home()
+    config_path = home.config_file or (PROJECT_ROOT / "sellbird.local.yaml")
+    try:
+        pack = regions.load_pack(Path(args.pack).expanduser() if args.pack
+                                 else regions.default_pack_dir(PROJECT_ROOT))
+        action = args.region_action
+        if action == "list":
+            mine = regions.current_region(config_path)
+            print(f"\n  {pack.name}" + (f" ({pack.version})" if pack.version else "") + "\n")
+            for code, r in pack.regions.items():
+                mark = "  <- yours" if code == mine else ""
+                print(f"  {code:<14} {r.name}{mark}")
+                if r.summary:
+                    print(f"  {'':<14} {r.summary}")
+            print("\n  Set yours up with: sellbird region use <code>\n")
+            return
+        if action == "check":
+            problems = regions.check_pack(pack)
+            if problems:
+                print(f"\n  {len(problems)} problem(s) in {pack.name}:\n")
+                for p in problems:
+                    print("  - " + p.replace("\n", "\n    "))
+                print()
+                sys.exit(1)
+            print(f"\n  {pack.name}: all {len(pack.regions)} regions build a valid config.\n")
+            return
+        if action == "current":
+            mine = regions.current_region(config_path)
+            if not mine:
+                print("\n  This Sellbird wasn't set up from a region pack.\n")
+            else:
+                r = pack.regions.get(mine)
+                print(f"\n  Region: {mine}" + (f" ({r.name})" if r else " (no longer in the pack)") + "\n")
+            return
+        # use
+        if not args.code:
+            print("\n  Which region? Pick a code from 'sellbird region list'.\n")
+            sys.exit(1)
+        region = regions.get_region(pack, args.code)
+        interactive = sys.stdin.isatty() and not args.yes
+
+        def ask(label, given, required=True):
+            if given or not interactive:
+                return given or ""
+            while True:
+                answer = input(f"  {label}: ").strip()
+                if answer or not required:
+                    return answer
+
+        print(f"\n  Setting up Sellbird for {region.name} from {pack.name}.\n")
+        seller = regions.Seller(
+            name=ask("Your full name (signs every email)", args.name),
+            email=ask("The mailbox you'll send from", args.email),
+            linkedin=ask("Your LinkedIn URL (Enter to skip)", args.linkedin, required=False),
+            booking_url=ask("Your booking link, https://... (Enter to skip)", args.booking_url, required=False),
+        )
+        if args.dry_run:
+            print(regions.render_yaml(pack, region, regions.build_config(pack, region, seller)))
+            return
+        result = regions.apply_region(pack, region, seller, config_path=config_path,
+                                      skills_dir=home.skills_dir)
+        print(f"  Wrote {result.config_path}")
+        if result.backup:
+            print(f"  Your old config is saved as {result.backup.name}")
+        for path in result.skills_written:
+            print(f"  Wrote skills/{path.name}")
+        print("\n  Next: connect your mailbox (sellbird gmail auth, or sellbird microsoft auth),")
+        print("  then sellbird warmup and sellbird dashboard. Every email waits for your approval.\n")
+    except regions.RegionError as e:
+        print(f"\n  {e}\n")
+        sys.exit(1)
+
+
 def cmd_recommended(args):
     """The service Sellbird recommends for each job, with its link."""
     from sellbird import recommended
@@ -1569,6 +1650,18 @@ def main():
 
     sub = subparsers.add_parser("recommended", help="The service Sellbird recommends for each job, with its link")
     sub.set_defaults(func=cmd_recommended)
+
+    sub = subparsers.add_parser("region", help="Set up for your region from your team's shared pack")
+    sub.add_argument("region_action", nargs="?", default="list", choices=["list", "use", "current", "check"])
+    sub.add_argument("code", nargs="?", default="", help="use: the region code from 'region list'")
+    sub.add_argument("--pack", default="", help="The pack folder (default: $SELLBIRD_PACK, else pack/)")
+    sub.add_argument("--name", default="", help="Your full name")
+    sub.add_argument("--email", default="", help="The mailbox you send from")
+    sub.add_argument("--linkedin", default="", help="Your LinkedIn URL")
+    sub.add_argument("--booking-url", dest="booking_url", default="", help="Your booking link")
+    sub.add_argument("--dry-run", action="store_true", help="Print the config instead of writing it")
+    sub.add_argument("--yes", action="store_true", help="Don't ask; use only the flags given")
+    sub.set_defaults(func=cmd_region)
 
     sub = subparsers.add_parser("suppressions", help="Addresses and domains Sellbird never emails")
     sub.add_argument("suppression_action", nargs="?", default="list", choices=["list", "add", "remove"])

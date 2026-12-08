@@ -1,0 +1,13 @@
+region:
+  name: "US East"
+  summary: "East-coast US carriers and banks"
+
+icp:
+  geography: ["New York, NY", "Boston, MA", "Hartford, CT"]
+
+usage:
+  quiet_hours: {start: "20:00", end: "07:00", timezone: "America/New_York"}
+
+compliance:
+  postal_address: "Acme Workflow, 100 Example Street, New York, NY 10001"
+  precleared: {enabled: true, sender_country: "US", prospect_country: "US"}

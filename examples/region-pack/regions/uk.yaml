@@ -1,0 +1,20 @@
+region:
+  name: "United Kingdom"
+  summary: "UK insurers and building societies"
+
+icp:
+  geography: ["London, UK", "Manchester, UK", "Edinburgh, UK"]
+
+product:
+  pricing: "Annual licence in GBP, scoped per use case"
+
+usage:
+  quiet_hours: {start: "19:00", end: "08:00", timezone: "Europe/London"}
+
+channels:
+  email:
+    send_window: {start: "08:30", end: "17:00", weekdays_only: true}
+
+compliance:
+  postal_address: "Acme Workflow Ltd, 1 Example Lane, London EC1A 1AA"
+  precleared: {enabled: true, sender_country: "GB", prospect_country: "GB"}

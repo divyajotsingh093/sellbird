@@ -237,6 +237,7 @@ database, the logs and the dashboard token.
 | [Approval and sending](docs/approval-and-sending.md) | The Outbox, autopilot, office hours and email signatures |
 | [The dashboard and the data](docs/dashboard.md) | Every screen, how sign-in works, and how the data is stored |
 | [Configuration and commands](docs/configuration.md) | `.env`, `sellbird.yaml` and every command |
+| [Teams and regions](docs/regions.md) | One company's shared pack, each seller set up for their own region |
 | [Extensions](docs/extensions.md) | Adding routes, heartbeat steps and commands from a separate package |
 | [Using a ChatGPT plan (Codex)](docs/codex.md) | Running on Codex instead of Claude |
 | [Sellbird inside your agent app](docs/agent-app.md) | Connecting your agent, cards in the chat, and the dashboard in its side panel |

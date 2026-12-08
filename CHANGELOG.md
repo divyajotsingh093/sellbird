@@ -7,6 +7,15 @@ minor versions can still change behaviour.
 
 ## [Unreleased]
 
+### Added
+
+- **Region packs for teams.** A company with sellers in several territories
+  keeps one pack (the company's settings, one file per region, shared skills)
+  and each seller runs `sellbird region use <code>`: it asks their name,
+  mailbox, LinkedIn and booking link and writes their `sellbird.local.yaml`.
+  `sellbird region check` validates every region before the pack is shared.
+  See docs/regions.md and examples/region-pack.
+
 ### Fixed
 
 - **An SMTP inbox that can't log in to IMAP holds sending instead of reading
