@@ -89,3 +89,15 @@ middleware in place of the dashboard token. Set `app.state.home` to a
 `sellbird.workspace_home.Home`, and each request runs with that home's files
 and database. Features that only make sense on the user's own computer call
 `require_self_hosted()`, which answers `409` on a hosted home.
+
+The agent loop has two matching hooks. `sellbird.main.heartbeat(brain_transport=...)`
+hands your own API connection to the `Brain` in place of the Claude or Codex
+CLI (an `async transport(prompt, *, agent, task, timeout, expect_json) -> str`;
+see `Brain`'s docstring). `heartbeat(max_cycles=1)` runs one cycle and returns
+instead of sleeping, so a scheduler can start one run per workspace each time
+it fires. A cycle that would wait (quiet hours, a paused brain, the usage
+limit, an error backoff) still counts as one.
+
+```python
+await heartbeat(brain_transport=my_api_transport, max_cycles=1)
+```

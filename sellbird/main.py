@@ -276,10 +276,35 @@ async def record_send_phase(state, held_reason: str):
         logger.warning(f"Couldn't record the send hold: {e}")
 
 
-async def heartbeat(stop_event: asyncio.Event | None = None):
-    """Sellbird's main loop. Wakes up, decides, acts, sleeps. Repeat."""
+async def heartbeat(
+    stop_event: asyncio.Event | None = None,
+    *,
+    brain_transport=None,
+    max_cycles: int | None = None,
+):
+    """Sellbird's main loop. Wakes up, decides, acts, sleeps. Repeat.
+
+    ``brain_transport`` is handed to :class:`Brain` (see its docstring): a
+    server that runs Sellbird for someone else thinks through its own API
+    connection instead of the Claude or Codex CLI. ``max_cycles`` stops the
+    loop after that many cycles instead of sleeping, so a scheduler (cron,
+    a queue) can run one cycle per invocation; a cycle that would wait
+    (quiet hours, a paused brain, the usage limit, an error backoff) counts
+    as one. ``None`` runs until ``stop_event`` is set, as before.
+    """
     if stop_event is None:
         stop_event = asyncio.Event()
+    if max_cycles is not None and max_cycles < 1:
+        raise ValueError("max_cycles must be at least 1")
+    cycles_done = 0
+
+    async def _rest(seconds: float) -> bool:
+        """End of a cycle: True when the loop should stop."""
+        nonlocal cycles_done
+        cycles_done += 1
+        if max_cycles is not None and cycles_done >= max_cycles:
+            return True
+        return await _interruptible_sleep(seconds, stop_event)
 
     logger.info("=" * 60)
     logger.info("Sellbird is online.")
@@ -294,7 +319,8 @@ async def heartbeat(stop_event: asyncio.Event | None = None):
         return
     env = load_env()
     state = StateManager()
-    brain = Brain(state, config.brain)
+    brain = (Brain(state, config.brain) if brain_transport is None
+             else Brain(state, config.brain, transport=brain_transport))
     logger.info(
         f"Thinking with {brain.provider_label}"
         + (f" ({brain.model})" if brain.model else "")
@@ -350,7 +376,7 @@ async def heartbeat(stop_event: asyncio.Event | None = None):
                 # of however long the missed timer would have run.
                 shutting_down = False
                 while in_quiet_hours(config):
-                    if await _interruptible_sleep(QUIET_HOURS_POLL_SECONDS, stop_event):
+                    if await _rest(QUIET_HOURS_POLL_SECONDS):
                         shutting_down = True
                         break
                 if shutting_down:
@@ -365,7 +391,7 @@ async def heartbeat(stop_event: asyncio.Event | None = None):
                     f"Quiet hours. No cold email can go now; checking again in "
                     f"{config.usage.heartbeat_interval_minutes} minutes."
                 )
-                if await _interruptible_sleep(interval, stop_event):
+                if await _rest(interval):
                     break
                 continue
 
@@ -379,7 +405,7 @@ async def heartbeat(stop_event: asyncio.Event | None = None):
                     f"Sellbird is paused: {problem} Nothing was sent or changed. "
                     f"Re-checking in {config.usage.heartbeat_interval_minutes} minutes."
                 )
-                if await _interruptible_sleep(interval, stop_event):
+                if await _rest(interval):
                     break
                 continue
 
@@ -393,7 +419,7 @@ async def heartbeat(stop_event: asyncio.Event | None = None):
                     f"({config.usage.max_daily_claude_percent}% of quota or "
                     f"{max_calls} calls). Sleeping 1h, then re-checking."
                 )
-                if await _interruptible_sleep(3600, stop_event):
+                if await _rest(3600):
                     break
                 continue
 
@@ -516,7 +542,7 @@ async def heartbeat(stop_event: asyncio.Event | None = None):
             logger.info(
                 f"Cycle complete. Sleeping for {config.usage.heartbeat_interval_minutes} minutes."
             )
-            if await _interruptible_sleep(interval, stop_event):
+            if await _rest(interval):
                 break
 
         except (KeyboardInterrupt, asyncio.CancelledError):
@@ -532,7 +558,7 @@ async def heartbeat(stop_event: asyncio.Event | None = None):
                 exc_info=True,
             )
             logger.info(f"Recovering... sleeping {backoff}s before retry.")
-            if await _interruptible_sleep(backoff, stop_event):
+            if await _rest(backoff):
                 break
 
     logger.info("Sellbird shutting down. Deals don't close themselves, but I need a break.")
