@@ -9,6 +9,11 @@ minor versions can still change behaviour.
 
 ### Added
 
+- **Two heartbeat hooks for hosting Sellbird for others.**
+  `heartbeat(brain_transport=...)` thinks through a server's own API connection
+  instead of the Claude or Codex CLI, and `heartbeat(max_cycles=1)` runs one
+  cycle and returns, so a scheduler can run each workspace in turn.
+  See "Running Sellbird for someone else" in docs/extensions.md.
 - **Region packs for teams.** A company with sellers in several territories
   keeps one pack (the company's settings, one file per region, shared skills)
   and each seller runs `sellbird region use <code>`: it asks their name,
