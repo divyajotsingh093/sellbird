@@ -58,3 +58,6 @@ sellbird.yaml.*
 harvey.local.yaml
 harvey.local.yaml.*
 harvey.yaml.*
+
+# A team region pack cloned in place (see docs/regions.md). Keep it private.
+pack/

@@ -1,0 +1,12 @@
+region:
+  name: "Singapore"
+  summary: "Singapore insurers and digital banks"
+
+icp:
+  geography: ["Singapore"]
+
+usage:
+  quiet_hours: {start: "21:00", end: "08:00", timezone: "Asia/Singapore"}
+
+compliance:
+  postal_address: "Acme Workflow Pte Ltd, 1 Example Road, Singapore 000001"

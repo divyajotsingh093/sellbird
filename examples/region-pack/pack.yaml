@@ -1,0 +1,57 @@
+# The company's settings, shared by every region. A fictional example:
+# copy this folder, replace the company, then add one file per region.
+pack:
+  name: "Acme Workflow pack"
+  version: "2026.12"
+
+persona:
+  name: "{bd_name}"                # filled in by each seller
+  company: "Acme Workflow"
+  role: "Business Development, {region_name}"
+  email: "{bd_email}"
+  linkedin: "{bd_linkedin}"
+  tone: "direct, specific, consultative"
+
+product:
+  name: "Acme Workflow"
+  description: "A workflow platform that lets operations teams automate case handling without a rebuild"
+  pricing: "Annual licence, scoped per use case"
+  key_benefits:
+    - "First workflow live in weeks, not quarters"
+    - "Works beside the systems a team already runs"
+    - "Every automated decision is logged and explainable"
+  objection_responses:
+    "already have a solution": "Makes sense. Most teams we talk to keep their core system and put us beside it. What's the step that still runs on email and spreadsheets?"
+    "not now": "Understood. Is there a quarter when the backlog peaks? I'll check back then."
+  offer:
+    goal: "book_call"
+    booking_method: "calendar_link"
+    booking_url: "{booking_url}"
+    meeting_duration: "20 minutes"
+    meeting_owner: "{bd_name}"
+
+icp:
+  industries: ["Insurance", "Banking"]
+  company_size: "200-5000 employees"
+  titles: ["COO", "Head of Operations", "Head of Claims", "Chief Digital Officer"]
+  geography: []                    # each region sets its own
+  hiring_signals: ["Head of Automation", "Process Excellence Lead"]
+
+channels:
+  email:
+    enabled: true
+    provider: "gmail"
+    max_daily_sends: 40
+    require_approval: true         # every email waits for the seller's approval
+    link_domains: ["acme.example"]
+
+usage:
+  max_daily_claude_percent: 60
+  heartbeat_interval_minutes: 15
+
+compliance:
+  opt_out_line: "Not relevant? Just say so and I won't email again."
+  do_not_contact: ["competitor.example"]
+
+writer:
+  sequence_length: 3

@@ -55,6 +55,14 @@ async def test_a_paused_transport_pauses_the_brain():
     assert await brain.think("x") == "" and t.calls == []
 
 
+
+@pytest.mark.asyncio
+async def test_preflight_with_a_transport_never_looks_for_a_cli(monkeypatch):
+    monkeypatch.setenv("PATH", "")  # no claude or codex executable anywhere
+    assert await Brain(state=None, transport=Transport()).preflight() == ""
+    paused = Brain(state=None, transport=Transport(paused="no API key"))
+    assert await paused.preflight() == "no API key"
+
 def test_a_home_without_prompts_gets_the_shipped_ones(tmp_path):
     nowhere = tmp_path / "nonexistent"
     home = Home.for_root(nowhere)

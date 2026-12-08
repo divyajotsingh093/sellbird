@@ -166,6 +166,9 @@ class Brain:
         PROVIDER_RECHECK_SECONDS, so a persistent problem doesn't start
         runtimes every heartbeat.
         """
+        if self.transport is not None:
+            # A transport replaces the CLIs, so there is no CLI to check.
+            return self.paused_reason
         if self.provider != "codex":
             return await self._claude_preflight()
         from sellbird.codex import CodexError
